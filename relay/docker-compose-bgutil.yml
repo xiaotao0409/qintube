@@ -1,0 +1,23 @@
+# QinTube 中转 + PO token 生成器 (bgutil)
+# 用法: 1Panel 容器 -> 编排 -> 创建编排, 把本文件内容粘进去, 路径随便选个空目录
+# 前提: 先导入两个镜像 qintube-relay:latest 和 brainicism/bgutil-ytdlp-pot-provider:latest
+# 注意: 先停掉旧的中转容器 (YouTube), 不然 8765 端口冲突
+services:
+  bgutil-provider:
+    image: brainicism/bgutil-ytdlp-pot-provider:latest
+    container_name: bgutil-provider
+    init: true
+    restart: unless-stopped
+    # 不映射端口到宿主机: 只给中转容器在内部网络调用, 外面访问不到
+  qintube-relay:
+    image: qintube-relay:latest
+    container_name: qintube-relay
+    restart: unless-stopped
+    depends_on:
+      - bgutil-provider
+    environment:
+      RELAY_TOKEN: "CHANGE_ME"
+      RELAY_PORT: "8765"
+      POT_PROVIDER_URL: "http://bgutil-provider:4416"
+    ports:
+      - "8765:8765"

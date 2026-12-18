@@ -1,0 +1,9 @@
+services:
+  relay:
+    build: .
+    container_name: qintube-relay
+    restart: unless-stopped
+    environment:
+      - RELAY_TOKEN="CHANGE_ME"
+    ports:
+      - "8765:8765"
